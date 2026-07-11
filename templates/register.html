@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Register - TrekSync{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <div class="card-body">
+                <h3 class="card-title text-center fw-bold mb-4">🥾 Create Account</h3>
+                <form action="{{ url_for('register') }}" method="POST">
+                    <div class="mb-3">
+                        <label for="full_name" class="form-label fw-semibold">Full Name</label>
+                        <input type="text" class="form-control" id="full_name" name="full_name" placeholder="John Doe" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-semibold">Email Address</label>
+                        <input type="email" class="form-control" id="email" name="email" placeholder="john@example.com" required>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label fw-semibold">Phone Number</label>
+                            <input type="text" class="form-control" id="phone" name="phone" placeholder="9876543210" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="role" class="form-label fw-semibold">Register As</label>
+                            <select class="form-select" id="role" name="role" required>
+                                <option value="trekker" selected>Trekker (User)</option>
+                                <option value="staff">Trek Staff</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="password" class="form-label fw-semibold">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" placeholder="Minimum 6 characters" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2">Sign Up</button>
+                    <div class="text-center mt-3">
+                        <p class="text-muted mb-0">Already have an account? <a href="{{ url_for('login') }}" class="text-primary fw-semibold">Sign In</a></p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
