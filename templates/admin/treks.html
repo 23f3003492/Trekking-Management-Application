@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Manage Treks{% endblock %}
+{% block content %}
+<h3>Manage Trekking Events 🌲</h3>
+<hr>
+
+<div class="card p-3 mb-4">
+    <h5>Add New Trek Route</h5>
+    <form action="{{ url_for('admin_treks') }}" method="POST">
+        <div class="row mb-3">
+            <div class="col">
+                <input type="text" class="form-control" name="trek_name" placeholder="Trek Name" required>
+            </div>
+            <div class="col">
+                <input type="text" class="form-control" name="location" placeholder="Location" required>
+            </div>
+        </div>
+        <div class="row mb-3">
+            <div class="col">
+                <select class="form-select" name="difficulty">
+                    <option value="Easy">Easy</option>
+                    <option value="Moderate" selected>Moderate</option>
+                    <option value="Hard">Hard</option>
+                </select>
+            </div>
+            <div class="col">
+                <input type="number" class="form-control" name="duration" placeholder="Duration (Days)" required>
+            </div>
+            <div class="col">
+                <input type="number" class="form-control" name="total_slots" placeholder="Total Slots" required>
+            </div>
+        </div>
+        <div class="row mb-3">
+            <div class="col">
+                <label>Start Date</label>
+                <input type="date" class="form-control" name="start_date" required>
+            </div>
+            <div class="col">
+                <label>End Date</label>
+                <input type="date" class="form-control" name="end_date" required>
+            </div>
+            <div class="col">
+                <label>Assign Guide</label>
+                <select class="form-select" name="assigned_staff_id">
+                    <option value="">-- No Guide --</option>
+                    {% for staff in approved_staff %}
+                        <option value="{{ staff.id }}">{{ staff.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Create Trek</button>
+    </form>
+</div>
+
+<h5>Existing Treks</h5>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Location</th>
+            <th>Difficulty</th>
+            <th>Duration</th>
+            <th>Slots</th>
+            <th>Staff</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for trek in treks %}
+            <tr>
+                <td>{{ trek.trek_name }}</td>
+                <td>{{ trek.location }}</td>
+                <td>{{ trek.difficulty }}</td>
+                <td>{{ trek.duration }} Days</td>
+                <td>{{ trek.available_slots }} / {{ trek.total_slots }}</td>
+                <td>{{ trek.staff.name if trek.staff else 'None' }}</td>
+                <td>
+                    <form action="{{ url_for('delete_trek', trek_id=trek.id) }}" method="POST">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

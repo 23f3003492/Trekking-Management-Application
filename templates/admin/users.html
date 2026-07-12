@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Manage Users{% endblock %}
+{% block content %}
+<h3>Registered Trekkers 🥾</h3>
+<hr>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for user in users %}
+            <tr>
+                <td>#{{ user.id }}</td>
+                <td>{{ user.name }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.phone }}</td>
+                <td>{{ user.status }}</td>
+                <td>
+                    {% if user.status == 'active' %}
+                        <form action="{{ url_for('user_action', user_id=user.id, action='blacklist') }}" method="POST">
+                            <button type="submit" class="btn btn-sm btn-danger">Deactivate</button>
+                        </form>
+                    {% else %}
+                        <form action="{{ url_for('user_action', user_id=user.id, action='activate') }}" method="POST">
+                            <button type="submit" class="btn btn-sm btn-success">Activate</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

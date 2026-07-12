@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Search Panel{% endblock %}
+{% block content %}
+<h3>Database Search Engine 🔍</h3>
+<hr>
+
+<form action="{{ url_for('admin_search') }}" method="GET" class="mb-4">
+    <div class="input-group">
+        <input type="text" class="form-control" name="query" value="{{ query }}" placeholder="Type name or keyword to search..." required>
+        <button type="submit" class="btn btn-success">Search</button>
+    </div>
+</form>
+
+{% if query %}
+    <h5>Results for "{{ query }}":</h5>
+
+    <div class="mb-3">
+        <h6>Trekkers Found:</h6>
+        <ul>
+            {% for user in results.trekkers %}
+                <li>{{ user.name }} ({{ user.email }})</li>
+            {% else %}
+                <li class="text-muted">No trekkers match.</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div>
+        <h6>Treks Found:</h6>
+        <ul>
+            {% for trek in results.treks %}
+                <li>{{ trek.trek_name }} - {{ trek.location }}</li>
+            {% else %}
+                <li class="text-muted">No treks match.</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+{% endblock %}

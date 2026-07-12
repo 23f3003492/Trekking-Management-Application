@@ -35,7 +35,6 @@ class Trek(db.Model):
     available_slots = db.Column(db.Integer, nullable=False)
     total_slots = db.Column(db.Integer, nullable=False)
     
-    # FIXED: Changed nullable=False to True so treks can be created unassigned
     assigned_staff_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
     status = db.Column(db.String(20), nullable=False, default='Pending') # Pending, Approved, Open, Closed, Completed
     

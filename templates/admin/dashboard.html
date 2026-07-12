@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h2>EventManager Admin Panel 🏔️</h2>
+<hr>
+
+<div class="row text-center my-4">
+    <div class="col-md-3">
+        <div class="card p-3 bg-light">
+            <h6>Total Treks</h6>
+            <h3>{{ total_treks }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 bg-light">
+            <h6>Trek Staff</h6>
+            <h3>{{ total_staff }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 bg-light">
+            <h6>Total Users</h6>
+            <h3>{{ total_users }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 bg-light">
+            <h6>Bookings</h6>
+            <h3>{{ total_bookings }}</h3>
+        </div>
+    </div>
+</div>
+
+<h4 class="mt-4">Pending Staff Requests</h4>
+<div class="card p-3">
+    {% if pending_staff %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for staff in pending_staff %}
+                    <tr>
+                        <td><strong>{{ staff.name }}</strong></td>
+                        <td>{{ staff.email }}</td>
+                        <td>{{ staff.phone }}</td>
+                        <td>
+                            <form action="{{ url_for('staff_action', staff_id=staff.id, action='approve') }}" method="POST" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                            </form>
+                            <form action="{{ url_for('staff_action', staff_id=staff.id, action='reject') }}" method="POST" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="text-muted text-center">No pending staff registrations found.</p>
+    {% endif %}
+</div>
+{% endblock %}
