@@ -99,30 +99,17 @@ def logout():
 
 @app.route('/admin/dashboard')
 def admin_dashboard():
-    if session.get('role') != 'admin': 
-        abort(403)
-    
+    if session.get('role') != 'admin': abort(403)
     t_treks = Trek.query.count()
     t_staff = User.query.filter_by(role='staff').count()
     t_users = User.query.filter_by(role='trekker').count()
     t_bookings = Booking.query.count()
-    
     pending_list = User.query.filter_by(role='staff', status='pending').all()
-    
-    return render_template(
-        'admin/dashboard.html',
-        total_treks=t_treks,
-        total_staff=t_staff,
-        total_users=t_users,
-        total_bookings=t_bookings,
-        pending_staff=pending_list
-    )
+    return render_template('admin/dashboard.html', total_treks=t_treks, total_staff=t_staff, total_users=t_users, total_bookings=t_bookings, pending_staff=pending_list)
 
 @app.route('/admin/treks', methods=['GET', 'POST'])
 def admin_treks():
-    if session.get('role') != 'admin': 
-        abort(403)
-        
+    if session.get('role') != 'admin': abort(403)
     if request.method == 'POST':
         t_name = request.form.get('trek_name', '').strip()
         loc = request.form.get('location', '').strip()
@@ -140,18 +127,7 @@ def admin_treks():
         date1 = datetime.strptime(s_date, '%Y-%m-%d').date()
         date2 = datetime.strptime(e_date, '%Y-%m-%d').date()
         
-        new_trek = Trek(
-            trek_name=t_name,
-            location=loc,
-            difficulty=diff,
-            duration=dur,
-            total_slots=slots,
-            available_slots=slots,
-            assigned_staff_id=staff_id if staff_id and staff_id > 0 else None,
-            status='Approved',
-            start_date=date1,
-            end_date=date2
-        )
+        new_trek = Trek(trek_name=t_name, location=loc, difficulty=diff, duration=dur, total_slots=slots, available_slots=slots, assigned_staff_id=staff_id if staff_id and staff_id > 0 else None, status='Approved', start_date=date1, end_date=date2)
         db.session.add(new_trek)
         db.session.commit()
         flash('Trek created successfully!', 'success')
@@ -163,8 +139,7 @@ def admin_treks():
 
 @app.route('/admin/treks/delete/<int:trek_id>', methods=['POST'])
 def delete_trek(trek_id):
-    if session.get('role') != 'admin': 
-        abort(403)
+    if session.get('role') != 'admin': abort(403)
     t = Trek.query.get_or_404(trek_id)
     db.session.delete(t)
     db.session.commit()
@@ -173,8 +148,7 @@ def delete_trek(trek_id):
 
 @app.route('/admin/staff')
 def admin_staff():
-    if session.get('role') != 'admin': 
-        abort(403)
+    if session.get('role') != 'admin': abort(403)
     p_staff = User.query.filter_by(role='staff', status='pending').all()
     a_staff = User.query.filter_by(role='staff', status='active').all()
     b_staff = User.query.filter_by(role='staff', status='blacklisted').all()
@@ -182,169 +156,200 @@ def admin_staff():
 
 @app.route('/admin/staff/action/<int:staff_id>/<string:action>', methods=['POST'])
 def staff_action(staff_id, action):
-    if session.get('role') != 'admin': 
-        abort(403)
+    if session.get('role') != 'admin': abort(403)
     s = User.query.filter_by(id=staff_id, role='staff').first_or_404()
-    
-    if action == 'approve':
-        s.status = 'active'
-    elif action == 'reject':
-        db.session.delete(s)
-    elif action == 'blacklist':
-        s.status = 'blacklisted'
-    elif action == 'activate':
-        s.status = 'active'
-        
+    if action == 'approve': s.status = 'active'
+    elif action == 'reject': db.session.delete(s)
+    elif action == 'blacklist': s.status = 'blacklisted'
+    elif action == 'activate': s.status = 'active'
     db.session.commit()
-    flash('Staff roster updated.', 'success')
+    flash('Staff status updated.', 'success')
     return redirect(url_for('admin_staff'))
 
 @app.route('/admin/users')
 def admin_users():
-    if session.get('role') != 'admin': 
-        abort(403)
+    if session.get('role') != 'admin': abort(403)
     all_users = User.query.filter_by(role='trekker').all()
     return render_template('admin/users.html', users=all_users)
 
 @app.route('/admin/users/action/<int:user_id>/<string:action>', methods=['POST'])
 def user_action(user_id, action):
-    if session.get('role') != 'admin': 
-        abort(403)
+    if session.get('role') != 'admin': abort(403)
     u = User.query.filter_by(id=user_id, role='trekker').first_or_404()
-    
-    if action == 'blacklist':
-        u.status = 'blacklisted'
-    elif action == 'activate':
-        u.status = 'active'
-        
+    if action == 'blacklist': u.status = 'blacklisted'
+    elif action == 'activate': u.status = 'active'
     db.session.commit()
-    flash('Trekker status adjusted.', 'success')
+    flash('User status updated.', 'success')
     return redirect(url_for('admin_users'))
 
 @app.route('/admin/bookings')
 def admin_bookings():
-    if session.get('role') != 'admin': 
-        abort(403)
+    if session.get('role') != 'admin': abort(403)
     b_list = Booking.query.order_by(Booking.booking_date.desc()).all()
     return render_template('admin/bookings.html', bookings=b_list)
 
 @app.route('/admin/search')
 def admin_search():
-    if session.get('role') != 'admin': 
-        abort(403)
-        
+    if session.get('role') != 'admin': abort(403)
     q = request.args.get('query', '').strip()
     res = {'trekkers': [], 'staff': [], 'treks': []}
-    
     if q:
         res['trekkers'] = User.query.filter((User.role == 'trekker') & (User.name.ilike(f'%{q}%'))).all()
         res['staff'] = User.query.filter((User.role == 'staff') & (User.name.ilike(f'%{q}%'))).all()
         res['treks'] = Trek.query.filter(Trek.trek_name.ilike(f'%{q}%')).all()
-            
     return render_template('admin/search.html', query=q, results=res)
 
 
 
 @app.route('/staff/dashboard')
 def staff_dashboard():
-    if session.get('role') != 'staff':
-        abort(403)
-        
+    if session.get('role') != 'staff': abort(403)
     user_id = session.get('user_id')
     assigned_treks = Trek.query.filter_by(assigned_staff_id=user_id).all()
-    
     trek_data = []
     for t in assigned_treks:
         booked_count = Booking.query.filter_by(trek_id=t.id, status='booked').count()
-        trek_data.append({
-            'trek': t,
-            'count': booked_count
-        })
-        
+        trek_data.append({'trek': t, 'count': booked_count})
     return render_template('staff/dashboard.html', trek_list=trek_data)
 
 @app.route('/staff/trek/<int:trek_id>')
 def staff_trek_detail(trek_id):
-    if session.get('role') != 'staff':
-        abort(403)
-        
+    if session.get('role') != 'staff': abort(403)
     t = Trek.query.get_or_404(trek_id)
-    if t.assigned_staff_id != session.get('user_id'):
-        abort(403)
-        
+    if t.assigned_staff_id != session.get('user_id'): abort(403)
     all_bookings = Booking.query.filter_by(trek_id=t.id).all()
     return render_template('staff/trek_detail.html', trek=t, bookings=all_bookings)
 
 @app.route('/staff/trek/<int:trek_id>/update', methods=['POST'])
 def staff_update_trek(trek_id):
-    if session.get('role') != 'staff':
-        abort(403)
-        
+    if session.get('role') != 'staff': abort(403)
     t = Trek.query.get_or_404(trek_id)
-    if t.assigned_staff_id != session.get('user_id'):
-        abort(403)
-        
+    if t.assigned_staff_id != session.get('user_id'): abort(403)
+    
     new_slots = request.form.get('available_slots', type=int)
     new_stat = request.form.get('status')
     
     if new_slots is not None:
         if new_slots < 0 or new_slots > t.total_slots:
-            flash('Slots cannot be negative or exceed capacity!', 'danger')
+            flash('Slots cannot be negative or exceed total capacity!', 'danger')
             return redirect(url_for('staff_trek_detail', trek_id=t.id))
         t.available_slots = new_slots
         
     if new_stat:
         t.status = new_stat
-        # Automatically complete user bookings if trip is marked finished
         if new_stat == 'Completed':
-            active_bookings = Booking.query.filter_by(trek_id=t.id, status='booked').all()
-            for b in active_bookings:
+            for b in Booking.query.filter_by(trek_id=t.id, status='booked').all():
                 b.status = 'Completed'
                 
     db.session.commit()
-    flash('Trek parameters modified.', 'success')
+    flash('Trek settings updated successfully!', 'success')
     return redirect(url_for('staff_trek_detail', trek_id=t.id))
 
 @app.route('/staff/profile', methods=['GET', 'POST'])
 def staff_profile():
-    if session.get('role') != 'staff':
-        abort(403)
-        
+    if session.get('role') != 'staff': abort(403)
     u = User.query.get_or_404(session.get('user_id'))
-    
     if request.method == 'POST':
         u.name = request.form.get('name', '').strip()
         u.phone = request.form.get('phone', '').strip()
         new_pw = request.form.get('password', '')
-        
         if not u.name or not u.phone:
             flash('Fields cannot be saved empty.', 'danger')
             return render_template('staff/profile.html', user=u)
-            
         if new_pw:
             if len(new_pw) < 6:
-                flash('New password must be at least 6 characters.', 'danger')
+                flash('Password must be at least 6 characters.', 'danger')
                 return render_template('staff/profile.html', user=u)
             u.set_pass(new_pw)
-            
         db.session.commit()
-        session['name'] = u.name # Update tracking header name
-        flash('Staff profile updated successfully!', 'success')
+        session['name'] = u.name
+        flash('Profile updated successfully!', 'success')
         return redirect(url_for('staff_dashboard'))
-        
     return render_template('staff/profile.html', user=u)
+
+
 
 @app.route('/user/dashboard')
 def user_dashboard():
     if session.get('role') != 'trekker': abort(403)
-    return "<h1>User Dashboard (Milestone 4 Shell)</h1>"
+    user_id = session.get('user_id')
+    search_name = request.args.get('trek_name', '').strip()
+    search_loc = request.args.get('location', '').strip()
+    search_diff = request.args.get('difficulty', '')
+    
+    query = Trek.query.filter(Trek.status.in_(['Open', 'Approved']))
+    if search_name: query = query.filter(Trek.trek_name.ilike(f'%{search_name}%'))
+    if search_loc: query = query.filter(Trek.location.ilike(f'%{search_loc}%'))
+    if search_diff and search_diff in ['Easy', 'Moderate', 'Hard']: query = query.filter(Trek.difficulty == search_diff)
+        
+    available_list = query.all()
+    my_bookings = Booking.query.filter_by(user_id=user_id, status='booked').all()
+    return render_template('user/dashboard.html', available_treks=available_list, active_bookings=my_bookings, trek_name=search_name, location=search_loc, difficulty=search_diff)
+
+@app.route('/user/book/<int:trek_id>', methods=['POST'])
+def user_book_trek(trek_id):
+    if session.get('role') != 'trekker': abort(403)
+    user_id = session.get('user_id')
+    t = Trek.query.get_or_404(trek_id)
+    
+    if t.status != 'Open':
+        flash('Booking failed! This trek is not open for registration.', 'danger')
+        return redirect(url_for('user_dashboard'))
+    if t.available_slots <= 0:
+        flash('Booking failed! This trek has no open slots left.', 'danger')
+        return redirect(url_for('user_dashboard'))
+    if Booking.query.filter_by(user_id=user_id, trek_id=t.id, status='booked').first():
+        flash('You have already booked a ticket for this trek!', 'warning')
+        return redirect(url_for('user_dashboard'))
+        
+    new_booking = Booking(user_id=user_id, trek_id=t.id, status='booked')
+    t.available_slots -= 1
+    db.session.add(new_booking)
+    db.session.commit()
+    flash(f'Successfully registered for "{t.trek_name}"!', 'success')
+    return redirect(url_for('user_dashboard'))
+
+@app.route('/user/cancel/<int:booking_id>', methods=['POST'])
+def user_cancel_booking(booking_id):
+    if session.get('role') != 'trekker': abort(403)
+    b = Booking.query.get_or_404(booking_id)
+    if b.user_id != session.get('user_id'): abort(403)
+    if b.status != 'booked':
+        flash('This booking cannot be cancelled.', 'danger')
+        return redirect(url_for('user_dashboard'))
+        
+    b.status = 'Cancelled'
+    b.trek.available_slots += 1
+    db.session.commit()
+    flash('Your registration has been cancelled.', 'info')
+    return redirect(url_for('user_dashboard'))
 
 @app.route('/user/history')
 def user_history():
     if session.get('role') != 'trekker': abort(403)
-    return "<h1>User History Placeholder</h1>"
+    user_id = session.get('user_id')
+    # Shows all historical lines (Booked, Cancelled, or Completed records)
+    history = Booking.query.filter_by(user_id=user_id).order_by(Booking.booking_date.desc()).all()
+    return render_template('user/history.html', bookings=history)
 
-@app.route('/user/profile')
+@app.route('/user/profile', methods=['GET', 'POST'])
 def user_profile():
     if session.get('role') != 'trekker': abort(403)
-    return "<h1>User Profile Placeholder</h1>"
+    u = User.query.get_or_404(session.get('user_id'))
+    if request.method == 'POST':
+        u.name = request.form.get('name', '').strip()
+        u.phone = request.form.get('phone', '').strip()
+        new_pw = request.form.get('password', '')
+        if not u.name or not u.phone:
+            flash('Fields cannot be blank.', 'danger')
+            return render_template('user/profile.html', user=u)
+        if new_pw:
+            if len(new_pw) < 6:
+                flash('Password must be at least 6 characters.', 'danger')
+                return render_template('user/profile.html', user=u)
+            u.set_pass(new_pw)
+        db.session.commit()
+        session['name'] = u.name
+        flash('Profile updated successfully!', 'success')
+        return redirect(url_for('user_dashboard'))
+    return render_template('user/profile.html', user=u)
