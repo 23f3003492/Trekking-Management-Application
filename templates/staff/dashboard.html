@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Staff Dashboard{% endblock %}
+{% block content %}
+<h2>Staff Portal 🧭</h2>
+<p class="text-muted">Welcome back. Below are the trekking trips assigned to you by the Admin.</p>
+
+<!-- Quick Navigation Links -->
+<div class="mb-4">
+    <a href="{{ url_for('staff_dashboard') }}" class="btn btn-sm btn-dark">🏠 Home Dashboard</a>
+    <a href="{{ url_for('staff_profile') }}" class="btn btn-sm btn-outline-dark">👤 Update Profile</a>
+</div>
+<hr>
+
+<div class="card p-3">
+    <h5>My Assigned Treks</h5>
+    {% if trek_list %}
+        <table class="table table-bordered mt-3">
+            <thead>
+                <tr>
+                    <th>Trek Name</th>
+                    <th>Location</th>
+                    <th>Dates</th>
+                    <th>Registered Trekkers</th>
+                    <th>Current Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in trek_list %}
+                    <tr>
+                        <td><strong>{{ item.trek.trek_name }}</strong></td>
+                        <td>{{ item.trek.location }}</td>
+                        <td><small>{{ item.trek.start_date }} to {{ item.trek.end_date }}</small></td>
+                        <td><span class="badge bg-info text-dark">{{ item.count }} Trekkers Registered</span></td>
+                        <td><span class="badge bg-secondary">{{ item.trek.status }}</span></td>
+                        <td>
+                            <a href="{{ url_for('staff_trek_detail', trek_id=item.trek.id) }}" class="btn btn-sm btn-primary">Manage Trek</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="text-center py-4">
+            <p class="text-muted mb-0">No treks have been assigned to you yet.</p>
+            <small>Please check with the system Administrator.</small>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

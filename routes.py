@@ -246,10 +246,98 @@ def admin_search():
 
 
 
+# --- STAFF DASHBOARD ---
 @app.route('/staff/dashboard')
 def staff_dashboard():
-    if session.get('role') != 'staff': abort(403)
-    return "<h1>Staff Dashboard (Milestone 3 Shell)</h1>"
+    if session.get('role') != 'staff':
+        abort(403)
+        
+    user_id = session.get('user_id')
+    assigned_treks = Trek.query.filter_by(assigned_staff_id=user_id).all()
+    
+    trek_data = []
+    for t in assigned_treks:
+        booked_count = Booking.query.filter_by(trek_id=t.id, status='booked').count()
+        trek_data.append({
+            'trek': t,
+            'count': booked_count
+        })
+        
+    return render_template('staff/dashboard.html', trek_list=trek_data)
+
+# --- VIEW ASSIGNED TREK PARTICIPANTS ---
+@app.route('/staff/trek/<int:trek_id>')
+def staff_trek_detail(trek_id):
+    if session.get('role') != 'staff':
+        abort(403)
+        
+    t = Trek.query.get_or_404(trek_id)
+    if t.assigned_staff_id != session.get('user_id'):
+        abort(403)
+        
+    all_bookings = Booking.query.filter_by(trek_id=t.id).all()
+    return render_template('staff/trek_detail.html', trek=t, bookings=all_bookings)
+
+# --- UPDATE SLOTS AND STATUS FLAGS ---
+@app.route('/staff/trek/<int:trek_id>/update', methods=['POST'])
+def staff_update_trek(trek_id):
+    if session.get('role') != 'staff':
+        abort(403)
+        
+    t = Trek.query.get_or_404(trek_id)
+    if t.assigned_staff_id != session.get('user_id'):
+        abort(403)
+        
+    new_slots = request.form.get('available_slots', type=int)
+    new_stat = request.form.get('status')
+    
+    if new_slots is not None:
+        if new_slots < 0 or new_slots > t.total_slots:
+            flash('Slots cannot be negative or exceed capacity!', 'danger')
+            return redirect(url_for('staff_trek_detail', trek_id=t.id))
+        t.available_slots = new_slots
+        
+    if new_stat:
+        t.status = new_stat
+        # Automatically complete user bookings if trip is marked finished
+        if new_stat == 'Completed':
+            active_bookings = Booking.query.filter_by(trek_id=t.id, status='booked').all()
+            for b in active_bookings:
+                b.status = 'Completed'
+                
+    db.session.commit()
+    flash('Trek parameters modified.', 'success')
+    return redirect(url_for('staff_trek_detail', trek_id=t.id))
+
+# --- STAFF PROFILE SECTION ---
+@app.route('/staff/profile', methods=['GET', 'POST'])
+def staff_profile():
+    if session.get('role') != 'staff':
+        abort(403)
+        
+    u = User.query.get_or_404(session.get('user_id'))
+    
+    if request.method == 'POST':
+        u.name = request.form.get('name', '').strip()
+        u.phone = request.form.get('phone', '').strip()
+        new_pw = request.form.get('password', '')
+        
+        if not u.name or not u.phone:
+            flash('Fields cannot be saved empty.', 'danger')
+            return render_template('staff/profile.html', user=u)
+            
+        if new_pw:
+            if len(new_pw) < 6:
+                flash('New password must be at least 6 characters.', 'danger')
+                return render_template('staff/profile.html', user=u)
+            u.set_pass(new_pw)
+            
+        db.session.commit()
+        session['name'] = u.name # Update tracking header name
+        flash('Staff profile updated successfully!', 'success')
+        return redirect(url_for('staff_dashboard'))
+        
+    return render_template('staff/profile.html', user=u)
 
 @app.route('/user/dashboard')
 def user_dashboard():

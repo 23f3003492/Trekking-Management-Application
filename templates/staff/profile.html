@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Update Profile{% endblock %}
+{% block content %}
+<div class="mb-3">
+    <a href="{{ url_for('staff_dashboard') }}" class="btn btn-sm btn-outline-secondary">← Back to Dashboard</a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h4 class="fw-bold mb-3">👤 Edit Staff Profile</h4>
+            <form action="{{ url_for('staff_profile') }}" method="POST">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Full Name</label>
+                    <input type="text" class="form-control" name="name" value="{{ user.name }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Phone Number</label>
+                    <input type="text" class="form-control" name="phone" value="{{ user.phone }}" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Change Password (Optional)</label>
+                    <input type="password" class="form-control" name="password" placeholder="Leave blank to keep current password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm w-100">Update Profile</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
