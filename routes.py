@@ -1,4 +1,3 @@
-# routes.py
 from flask import render_template, request, redirect, url_for, flash, session, abort
 from datetime import datetime
 from models import db, User, Trek, Booking
@@ -246,7 +245,6 @@ def admin_search():
 
 
 
-# --- STAFF DASHBOARD ---
 @app.route('/staff/dashboard')
 def staff_dashboard():
     if session.get('role') != 'staff':
@@ -265,7 +263,6 @@ def staff_dashboard():
         
     return render_template('staff/dashboard.html', trek_list=trek_data)
 
-# --- VIEW ASSIGNED TREK PARTICIPANTS ---
 @app.route('/staff/trek/<int:trek_id>')
 def staff_trek_detail(trek_id):
     if session.get('role') != 'staff':
@@ -278,7 +275,6 @@ def staff_trek_detail(trek_id):
     all_bookings = Booking.query.filter_by(trek_id=t.id).all()
     return render_template('staff/trek_detail.html', trek=t, bookings=all_bookings)
 
-# --- UPDATE SLOTS AND STATUS FLAGS ---
 @app.route('/staff/trek/<int:trek_id>/update', methods=['POST'])
 def staff_update_trek(trek_id):
     if session.get('role') != 'staff':
@@ -309,7 +305,6 @@ def staff_update_trek(trek_id):
     flash('Trek parameters modified.', 'success')
     return redirect(url_for('staff_trek_detail', trek_id=t.id))
 
-# --- STAFF PROFILE SECTION ---
 @app.route('/staff/profile', methods=['GET', 'POST'])
 def staff_profile():
     if session.get('role') != 'staff':

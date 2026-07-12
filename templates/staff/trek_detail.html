@@ -10,7 +10,6 @@
 <hr>
 
 <div class="row">
-    <!-- Left Column: Update Settings Form -->
     <div class="col-md-4">
         <div class="card p-3 mb-4">
             <h5>Update Settings ⚙️</h5>
@@ -22,7 +21,6 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-bold">Trek Status</label>
-                        <!-- Replace your old <select name="status"> layout segment inside templates/staff/trek_detail.html with this updated one -->
                         <select class="form-select" name="status">
                             <option value="Approved" {% if trek.status == 'Approved' %}selected{% endif %}>Approved</option>
                             <option value="Open" {% if trek.status == 'Open' %}selected{% endif %}>Open</option>
@@ -38,7 +36,6 @@
         </div>
     </div>
 
-    <!-- Right Column: Participant List -->
     <div class="col-md-8">
         <div class="card p-3">
             <h5>Registered Participant List 👥</h5>
