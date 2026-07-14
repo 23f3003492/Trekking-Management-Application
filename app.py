@@ -15,12 +15,12 @@ with app.app_context():
     if not admin:
         admin = User(
             name='System Administrator',
-            email='admin@trek.com',
+            email='admin@mail.com',
             phone='9999999999',
             role='admin',
             status='active'
         )
-        admin.set_pass('admin123')
+        admin.set_pass('minad123')
         db.session.add(admin)
         db.session.commit()
 

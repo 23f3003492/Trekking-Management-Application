@@ -1,5 +1,5 @@
 from flask import render_template, request, redirect, url_for, flash, session, abort
-from datetime import datetime
+from datetime import datetime, timedelta, date
 from models import db, User, Trek, Booking
 from app import app
 
@@ -107,6 +107,7 @@ def admin_dashboard():
     pending_list = User.query.filter_by(role='staff', status='pending').all()
     return render_template('admin/dashboard.html', total_treks=t_treks, total_staff=t_staff, total_users=t_users, total_bookings=t_bookings, pending_staff=pending_list)
 
+
 @app.route('/admin/treks', methods=['GET', 'POST'])
 def admin_treks():
     if session.get('role') != 'admin': abort(403)
@@ -117,17 +118,36 @@ def admin_treks():
         dur = request.form.get('duration', type=int)
         slots = request.form.get('total_slots', type=int)
         s_date = request.form.get('start_date')
-        e_date = request.form.get('end_date')
         staff_id = request.form.get('assigned_staff_id', type=int)
         
-        if not t_name or not loc or not s_date or not e_date or not dur or not slots:
+        if not t_name or not loc or not s_date or not dur or not slots:
             flash('Please fill all mandatory fields.', 'danger')
             return redirect(url_for('admin_treks'))
             
+        if dur <= 0 or dur > 365:
+            flash('Duration must be a positive number up to 365 days.', 'danger')
+            return redirect(url_for('admin_treks'))
+            
         date1 = datetime.strptime(s_date, '%Y-%m-%d').date()
-        date2 = datetime.strptime(e_date, '%Y-%m-%d').date()
         
-        new_trek = Trek(trek_name=t_name, location=loc, difficulty=diff, duration=dur, total_slots=slots, available_slots=slots, assigned_staff_id=staff_id if staff_id and staff_id > 0 else None, status='Approved', start_date=date1, end_date=date2)
+        if date1 < date.today():
+            flash('Start date cannot be in the past.', 'danger')
+            return redirect(url_for('admin_treks'))
+            
+        date2 = date1 + timedelta(days=dur)
+        
+        new_trek = Trek(
+            trek_name=t_name, 
+            location=loc, 
+            difficulty=diff, 
+            duration=dur, 
+            total_slots=slots, 
+            available_slots=slots, 
+            assigned_staff_id=staff_id if staff_id and staff_id > 0 else None, 
+            status='Approved', 
+            start_date=date1, 
+            end_date=date2
+        )
         db.session.add(new_trek)
         db.session.commit()
         flash('Trek created successfully!', 'success')
@@ -136,6 +156,48 @@ def admin_treks():
     all_treks = Trek.query.all()
     staff_list = User.query.filter_by(role='staff', status='active').all()
     return render_template('admin/treks.html', treks=all_treks, approved_staff=staff_list)
+
+@app.route('/admin/treks/edit/<int:trek_id>', methods=['GET', 'POST'])
+def edit_trek(trek_id):
+    if session.get('role') != 'admin': abort(403)
+    t = Trek.query.get_or_404(trek_id)
+    
+    if request.method == 'POST':
+        t.trek_name = request.form.get('trek_name', '').strip()
+        t.location = request.form.get('location', '').strip()
+        t.difficulty = request.form.get('difficulty')
+        
+        dur = request.form.get('duration', type=int)
+        if dur <= 0 or dur > 365:
+            flash('Duration must be a positive number up to 365 days.', 'danger')
+            return redirect(url_for('edit_trek', trek_id=t.id))
+        t.duration = dur
+        
+        # Recalculate slots simply
+        old_total = t.total_slots
+        new_total = request.form.get('total_slots', type=int)
+        booked_slots = old_total - t.available_slots
+        t.total_slots = new_total
+        t.available_slots = max(0, new_total - booked_slots)
+        
+        t.status = request.form.get('status')
+        
+        s_date = request.form.get('start_date')
+        date1 = datetime.strptime(s_date, '%Y-%m-%d').date()
+        t.start_date = date1
+        
+        # Automatically recalculate end date on edit as well
+        t.end_date = date1 + timedelta(days=dur)
+        
+        staff_id = request.form.get('assigned_staff_id', type=int)
+        t.assigned_staff_id = staff_id if staff_id and staff_id > 0 else None
+        
+        db.session.commit()
+        flash('Trek updated successfully!', 'success')
+        return redirect(url_for('admin_treks'))
+        
+    staff_list = User.query.filter_by(role='staff', status='active').all()
+    return render_template('admin/edit_trek.html', trek=t, approved_staff=staff_list)
 
 @app.route('/admin/treks/delete/<int:trek_id>', methods=['POST'])
 def delete_trek(trek_id):
