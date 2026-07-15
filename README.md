@@ -77,14 +77,6 @@ Trekking-Management-Application/
 │   ├── login.html
 │   ├── register.html
 │   └── ...
-│
-├── static/
-│   ├── css/
-│   ├── images/
-│   └── ...
-│
-└── instance/
-    └── trekking.db
 ```
 
 ---
@@ -99,7 +91,7 @@ The application's database is designed around three primary entities:
 
 ### ER Diagram
 
-![ER Diagram](https://lh3.google.com/u/0/d/1FByfrjGGEjnEhxUZoCTVsjbhy2MJl22K=w1920-h1032-iv1?auditContext=prefetch)
+![ER Diagram](https://i.ibb.co/n8z70xf0/Screenshot-2026-07-15-012159.png)
 
 ---
 
@@ -169,7 +161,7 @@ User Registration
         │
         ▼
 Role Selection
-(Admin / Staff / Trekker)
+(Staff / Trekker)
         │
         ▼
 Login
@@ -200,13 +192,13 @@ https://excalidraw.com/#json=F1cAHjb5YTK-kgVoqvfuF,4JcJGmdMkEpqZsFXmcEByg
 
 ## Login Page Wireframe
 
-![Login Wireframe](https://lh3.google.com/u/0/d/1krtCwD8kdmoTXDrIv9KX5ljl-Bp7M6Gj=w1920-h1032-iv1?auditContext=prefetch)
+![Login Wireframe](https://i.ibb.co/MDN17KWd/Screenshot-2026-07-15-115900.png)
 
 ---
 
 ## Trekker Dashboard Wireframe
 
-![Trekker Dashboard Wireframe](https://lh3.google.com/u/0/d/1XcEbPV8_PA9BH5amRELr8q2ECP3CHMEF=w1920-h1032-iv1?auditContext=prefetch)
+![Trekker Dashboard Wireframe](https://i.ibb.co/HTCKvYdZ/Screenshot-2026-07-15-115930.png)
 
 ---
 
@@ -299,19 +291,6 @@ pip install -r requirements.txt
 python app.py
 ```
 
----
-
-# Screenshots
-
-Add additional screenshots here:
-
-- Login Page
-- Registration Page
-- Admin Dashboard
-- Staff Dashboard
-- Trekker Dashboard
-- Trek Management
-- Booking Management
 
 ---
 
