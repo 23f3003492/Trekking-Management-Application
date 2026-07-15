@@ -285,6 +285,15 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
+### Setup the .env
+```bash
+FLASK_DEBUG=true
+FLASK_APP=app.py 
+SQLALCHEMY_DATABASE_URI=sqlite:///trekking.db
+SQLALCHEMY_TRACK_MODIFICATIONS=false
+SECRET_KEY=8bdcdb3b6e4b434b65457c7a606090bee648d4665460436a1b8acaa380e1837d
+```
+
 ### Run Application
 
 ```bash
